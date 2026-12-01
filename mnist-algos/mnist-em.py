@@ -17,7 +17,7 @@ y_digit = y_train[mask]
 # reshape for pca
 X_digit = X_digit.reshape(X_digit.shape[0], -1)
 
-dimensions = 2
+dimensions = 3
 
 z,b,m,eigvals = pcas.pca(X_digit,dimensions)
 

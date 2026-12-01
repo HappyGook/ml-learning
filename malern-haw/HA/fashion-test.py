@@ -132,7 +132,7 @@ if __name__ == '__main__':
     X_test = fashion_mnist_test.data.numpy().reshape(-1, 28 * 28)
     y_test = fashion_mnist_test.targets.numpy()
 
-    # explorative_data_analysis(fashion_mnist_train, fashion_mnist_test, class_names)
+    explorative_data_analysis(fashion_mnist_train, fashion_mnist_test, class_names)
 
     print(f"Training samples: {len(fashion_mnist_train)}")
     print(f"Test samples: {len(fashion_mnist_test)}")
