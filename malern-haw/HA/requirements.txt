@@ -1,0 +1,12 @@
+# Abhängigkeiten für HA-notebook.ipynb
+numpy>=2.5
+pandas
+matplotlib
+seaborn
+scikit-learn
+torch>=2.15
+torchvision>=0.29
+
+# Ausführen des Notebooks
+jupyter
+ipykernel>=7.4
