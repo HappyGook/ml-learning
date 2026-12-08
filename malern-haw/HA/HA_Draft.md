@@ -69,20 +69,21 @@ Convolutional Neural Networks (CNN) sind die etablierte Architektur für Bildkla
 
 Das verwendete, an LeNet-5 [5] angelehnte Netz besteht aus:
 
-- **zwei Convolution-Blöcken** aus je einer Convolution-Schicht (32 bzw. 16 Filter der Größe 3 × 3), ReLU-Aktivierung und Max-Pooling. Das Max-Pooling (Fenster 3 × 3, Schrittweite 2) behält je Fenster nur den größten Wert; es halbiert etwa die Auflösung, spart Rechenaufwand und macht die Merkmale robust gegenüber kleinen Verschiebungen [6].  
+- **zwei Convolution-Blöcken** aus je einer Convolution-Schicht (32 bzw. 64 Filter der Größe 3 × 3), Batch-Normalisierung, ReLU-Aktivierung und Max-Pooling. Die Filteranzahl steigt mit der Tiefe, da die zweite Schicht aus den einfachen Merkmalen der ersten mehr unterschiedliche Kombinationen bilden muss. Die Batch-Normalisierung normalisiert die Ausgaben jeder Convolution-Schicht über den Mini-Batch; das stabilisiert das Training und erlaubt eine höhere Lernrate [15]. Das Max-Pooling (Fenster 2 × 2, Schrittweite 2) behält je Fenster nur den größten Wert; es halbiert die Auflösung, spart Rechenaufwand und macht die Merkmale robust gegenüber kleinen Verschiebungen [6].  
+
 - **drei vollständig verbundenen Schichten** (120, 84, 10 Neuronen), die die Merkmale zu einer Klassenentscheidung kombinieren; Softmax wandelt die zehn Ausgaben in Klassenwahrscheinlichkeiten um.  
   
-Das Netz hat nur 46 798 Parameter. Trainiert wurde mit Cross-Entropy-Verlust und stochastischem Gradientenabstieg mit Momentum (Lernrate 0,001, Momentum 0,9, Batches à 64 Bilder). Details: Notebook, Abschnitt 2.5.1.
+Das Netz hat rund 222 000 Parameter. Trainiert wurde mit Cross-Entropy-Verlust und stochastischem Gradientenabstieg mit Momentum (Lernrate 0,01, Momentum 0,9, Batches à 64 Bilder). Details: Notebook, Abschnitt 2.5.1.
 
 ### 2.5.2. Hyperparameter-Auswahl
 
-Variiert wurde die Anzahl der Epochen. Sie steuert direkt den Übergang zwischen Under- und Overfitting: Nach zu wenigen Epochen sind die Muster noch nicht gelernt, nach zu vielen lernt das Netz Besonderheiten der Trainingsdaten auswendig [6]. Untersucht wurden alle Werte $n \in \{1, \dots, 100\}$; der Bereich wurde bewusst groß gewählt, um auch einen möglichen Beginn von Overfitting zu erfassen.
+Variiert wurde die Anzahl der Epochen. Sie steuert direkt den Übergang zwischen Under- und Overfitting: Nach zu wenigen Epochen sind die Muster noch nicht gelernt, nach zu vielen lernt das Netz Besonderheiten der Trainingsdaten auswendig [6]. Untersucht wurden alle Werte $n \in \{1, \dots, 60\}$. Der Bereich erfasst sowohl die Underfitting-Phase als auch den Beginn von Overfitting; die Testgenauigkeit stagniert bereits ab etwa Epoche 12 (Abb. 3), sodass längeres Training keinen Gewinn verspricht.
 
 ### 2.5.3. Hyperparameteroptimierung
 
-Da ein Netz nach $k$ Epochen dem Netz nach $k-1$ Epochen plus einer Epoche entspricht, genügt ein einziger Trainingslauf über 100 Epochen, in dem nach jeder Epoche ein Checkpoint gespeichert wird. 
+Da ein Netz nach $k$ Epochen dem Netz nach $k-1$ Epochen plus einer Epoche entspricht, genügt ein einziger Trainingslauf über 60 Epochen, in dem nach jeder Epoche ein Checkpoint gespeichert wird. 
 
-Alle Checkpoints wurden auf Trainings- und Testdaten ausgewertet und die Epochenzahl mit der höchsten Testgenauigkeit gewählt laut des Prinzips Early Stopping [6], wobei die Testdaten die Rolle der Validierungsmenge übernehmen (vgl. 2.2). Am besten war das Netz nach 95 Epochen; dieser Zustand heißt im Folgenden „CNN“.
+Alle Checkpoints wurden auf Trainings- und Testdaten ausgewertet und die Epochenzahl mit der höchsten Testgenauigkeit gewählt laut des Prinzips Early Stopping [6], wobei die Testdaten die Rolle der Validierungsmenge übernehmen (vgl. 2.2). Am besten war das Netz nach 48 Epochen; dieser Zustand heißt im Folgenden „CNN“.
 
 # 3. Ergebnisse
 
@@ -96,21 +97,16 @@ Auf den Testdaten erreicht der Random Forest eine Genauigkeit von **87,85 %** un
   
 ## 3.2 CNN  
   
-Die Testgenauigkeit des CNN (Abb. 3) steigt von 47 % (1 Epoche) über 80,9 % (10) und 87,3 % (30) langsam weiter und erreicht ihr Maximum von **90,35 %** nach 95 Epochen; dort ist auch der Testverlust minimal. Die Trainingsgenauigkeit beträgt dann 93,2 %, der Abstand zur Testgenauigkeit wächst von unter 1 auf 2,8 Prozentpunkte. Der Macro-F1-Score beträgt **0,904**.  
-<!-- TODO: Klassenweise Werte des CNN ergänzen, sobald das Notebook (Abschnitt 3.2) einen classification_report  
-     für das CNN ausgibt (z. B. „schwächste Klasse: Hemd, F1 = …“). -->  
+Die Testgenauigkeit des CNN (Abb. 3) liegt nach einer Epoche bei 88 %, nach 10 Epochen bei 90 % und erreicht ihr Maximum von **91,97 %** nach 48 Epochen.
+
 ![CNN – Genauigkeit und Verlust über die Epochen](figures/abb3_cnn_lernkurven.png)
   
 ## 3.3 Vergleich  
   
 | Testdaten | Random Forest | CNN |  
 |---|---|---|  
-| Genauigkeit | 87,85 % | 90,35 % |  
-| Macro-F1 | 0,877 | 0,904 |  
-  
-<!-- TODO (Anforderung „Visualisierung insbesondere der Endergebnisse“): Abb. 4 mit den Konfusionsmatrizen  
-     beider Modelle auf den Testdaten ergänzen (Notebook, Abschnitt 3.3). -->
-
+| Genauigkeit | 87,85 % | 91,97 % |  
+| Macro-F1 | 0,877 | 0,920 |
 
 # 4. Diskussion
 
@@ -124,26 +120,25 @@ Das Kriterium ist nachrangig; dass Gini nur knapp unter der Entropie liegt, deck
 
 ## 4.2 Overfitting
 
-Underfitting trat bei beiden Verfahren auf (geringe Tiefe bzw. erste Epochen). Eine sinkende Validierungs- bzw. Testgenauigkeit bei steigender Komplexität ist dagegen nicht aufgetreten, aus unterschiedlichen Gründen:
+Underfitting trat bei beiden Verfahren auf (geringe Tiefe bzw. erste Epochen). Eine sinkende Validierungs- bzw. Testgenauigkeit bei steigender Komplexität trat dagegen nicht auf; beim CNN zeigt sich Overfitting nur im Verlust:
   
 - **Random Forest:** Die einzelnen tiefen Bäume sind durchaus überangepasst (Trainingsgenauigkeit 100 %, Validierung 88,3 %). Durch Bootstrap und zufällige Merkmalsauswahl machen sie aber unterschiedliche Fehler, die sich bei der Mittelung weitgehend aufheben; mehr Bäume führen daher nicht zu Overfitting [2, 3]. Die Kreuzvalidierung verhindert Overfitting nicht, sondern macht es bei der Modellauswahl erkennbar.  
-- **CNN:** Das Netz ist klein (46 798 Parameter bei 60 000 Bildern), und die niedrige Lernrate bewirkt eine langsame Anpassung; selbst nach 100 Epochen liegt die Trainingsgenauigkeit erst bei 93 %. Nach Epoche 95 steigt der Testverlust jedoch leicht, und der Abstand zur Trainingsgenauigkeit wächst (Abb. 3): Das Netz nähert sich dem Übergang zum Overfitting.  
+- **CNN:** Durch Batch-Normalisierung und die höhere Lernrate passt sich das Netz schnell an: Der Testverlust ist bereits nach 4 Epochen minimal (90,2 % Testgenauigkeit) und steigt ab etwa Epoche 12 deutlich an, während die Trainingsgenauigkeit ab Epoche 48 100 % erreicht – das Netz lernt die Trainingsdaten auswendig. Die Testgenauigkeit bleibt dennoch bei ca. 90–92 % (Abb. 3). Der Verlust steigt vor allem durch falsch klassifizierte Bilder, denen das Netz mit wachsender Sicherheit eine geringe Wahrscheinlichkeit für die richtige Klasse zuweist; für die Genauigkeit zählt dagegen nur die wahrscheinlichste Klasse. Overfitting zeigt sich im Cross-Entropy-Verlust also früher als in der Genauigkeit [6]; Early Stopping anhand des Verlusts, Dropout oder Weight Decay würden dem entgegenwirken.  
   
-Einschränkend wurde die Epochenzahl anhand der Testdaten gewählt. 90,35 % ist damit das Maximum über 100 Kandidaten und leicht optimistisch; realistischer ist das Mittel der Epochen 90–100 (89,9 %), das weiterhin klar über dem Random Forest liegt.
+Einschränkend wurde die Epochenzahl anhand der Testdaten gewählt. 91,97 % ist damit das Maximum über 60 Kandidaten und leicht optimistisch; realistischer ist das Mittel der Epochen 43–53 (91,6 %), das weiterhin klar über dem Random Forest liegt.
 
 ## 4.3 Trainingsdauer
 
 Bei beiden Verfahren wächst die Trainingsdauer etwa linear mit dem variierten Hyperparameter, der Genauigkeitsgewinn nimmt dagegen schnell ab (Notebook, Abschnitte 2.4.3 und 2.5.3):  
   
 - **Random Forest:** 350 statt 50 Bäume (Tiefe 40) verlängern das Training pro Fold von ca. 22 s auf ca. 145 s, bringen aber nur 0,4–0,5 Prozentpunkte; 50–100 Bäume wären ein sinnvoller Kompromiss. Die Zeiten sind wegen paralleler Ausführung nur als Trend zu werten.  
-- **CNN:** 89,5 % werden nach 62 Epochen (ca. 9 min) erreicht, die gewählten 95 Epochen dauern ca. 13 min. Die letzten 0,7 Prozentpunkte kosten also rund 50 % mehr Zeit.  
+- **CNN:** Über 91 % werden erstmals nach 12 Epochen (ca. 2,4 min) erreicht, die gewählten 48 Epochen dauern ca. 9,3 min. Die letzten gut 0,5 Prozentpunkte kosten also fast die vierfache Trainingszeit.
 
 ## 4.4 Vergleich der Methoden  
   
-Das CNN übertrifft den Random Forest um 2,5 Prozentpunkte in der Genauigkeit und um 0,026 im Macro-F1-Score. Der Hauptgrund ist die Datenrepräsentation: Für den Random Forest ist jedes Pixel ein unabhängiges Merkmal; verschiebt sich ein Artikel um wenige Pixel, ändern sich alle Merkmale. Das CNN nutzt dagegen die räumliche Nachbarschaft und lernt verschiebungsrobuste Formmerkmale – genau die Details wie Kragen oder Ärmel, die die ähnlichen Oberbekleidungsklassen trennen (Abschnitt 2.1). Beim Random Forest entfallen entsprechend die meisten Fehler auf diese Klassen, vor allem auf Hemd.  
-<!-- TODO: Satz zum CNN ergänzen, sobald klassenweise Werte vorliegen, z. B. „Auch beim CNN ist Hemd die  
-     schwächste Klasse, der F1-Score steigt jedoch auf …“. -->  
-Dennoch erreicht der Random Forest ohne Vorverarbeitung knapp 88 %. Das CNN verlangt mehr Entwurfsentscheidungen (Architektur, Optimierer, Lernrate) und eine GPU, liefert dafür aber mit einem sehr kleinen Modell die bessere Leistung.
+Das CNN übertrifft den Random Forest um 4,1 Prozentpunkte in der Genauigkeit und um gut 0,04 im Macro-F1-Score. Der Hauptgrund ist die Datenrepräsentation: Für den Random Forest ist jedes Pixel ein unabhängiges Merkmal; verschiebt sich ein Artikel um wenige Pixel, ändern sich alle Merkmale. Das CNN nutzt dagegen die räumliche Nachbarschaft und lernt verschiebungsrobuste Formmerkmale – genau die Details wie Kragen oder Ärmel, die die ähnlichen Oberbekleidungsklassen trennen (Abschnitt 2.1). Beim Random Forest entfallen entsprechend die meisten Fehler auf diese Klassen, vor allem auf Hemd.  
+
+Dennoch erreicht der Random Forest ohne Vorverarbeitung knapp 88 %. Das CNN verlangt mehr Entwurfsentscheidungen (Architektur, Optimierer, Lernrate) und eine GPU, liefert dafür aber mit einem kleinen Modell die bessere Leistung.
 
 # 5. Quellen  
   
@@ -173,4 +168,6 @@ Dennoch erreicht der Random Forest ohne Vorverarbeitung knapp 88 %. Das CNN verl
   
 [13] scikit-learn developers: *GridSearchCV* – Dokumentation, Version 1.9. https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html (abgerufen am 07.12.2026).  
   
-[14] scikit-learn developers: *StratifiedKFold* – Dokumentation, Version 1.9. https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html (abgerufen am 07.12.2026).
+[14] scikit-learn developers: *StratifiedKFold* – Dokumentation, Version 1.9. https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html (abgerufen am 07.12.2026).  
+  
+[15] Ioffe, S.; Szegedy, C. (2015): Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift. In: *Proceedings of the 32nd International Conference on Machine Learning (ICML)*, PMLR 37, S. 448–456.
