@@ -97,7 +97,7 @@ Auf den Testdaten erreicht der Random Forest eine Genauigkeit von **87,85 %** un
   
 ## 3.2 CNN  
   
-Die Testgenauigkeit des CNN (Abb. 3) liegt nach einer Epoche bei 88 %, nach 10 Epochen bei 90 % und erreicht ihr Maximum von **91,97 %** nach 48 Epochen.
+Die Testgenauigkeit des CNN (Abb. 3) liegt nach einer Epoche bei 88 %, nach 10 Epochen bei 90 % und erreicht ihr Maximum von **91,97 %** nach 48 Epochen. Am besten erkannt werden Hose (F1 = 0,99), Sandale und Tasche (je 0,98), am schlechtesten Hemd (0,78), T-Shirt/Top (0,87) und Pullover (0,87).
 
 ![CNN – Genauigkeit und Verlust über die Epochen](figures/abb3_cnn_lernkurven.png)
   
@@ -107,6 +107,10 @@ Die Testgenauigkeit des CNN (Abb. 3) liegt nach einer Epoche bei 88 %, nach 10 E
 |---|---|---|  
 | Genauigkeit | 87,85 % | 91,97 % |  
 | Macro-F1 | 0,877 | 0,920 |
+
+Bei beiden Modellen konzentrieren sich die Fehler auf die Oberbekleidungsklassen T-Shirt/Top, Pullover, Mantel und Hemd (Abb. 4).
+
+![Konfusionsmatrizen von Random Forest und CNN auf den Testdaten](figures/abb4_konfusionsmatrizen.png)
 
 # 4. Diskussion
 
@@ -136,7 +140,7 @@ Bei beiden Verfahren wächst die Trainingsdauer etwa linear mit dem variierten H
 
 ## 4.4 Vergleich der Methoden  
   
-Das CNN übertrifft den Random Forest um 4,1 Prozentpunkte in der Genauigkeit und um gut 0,04 im Macro-F1-Score. Der Hauptgrund ist die Datenrepräsentation: Für den Random Forest ist jedes Pixel ein unabhängiges Merkmal; verschiebt sich ein Artikel um wenige Pixel, ändern sich alle Merkmale. Das CNN nutzt dagegen die räumliche Nachbarschaft und lernt verschiebungsrobuste Formmerkmale – genau die Details wie Kragen oder Ärmel, die die ähnlichen Oberbekleidungsklassen trennen (Abschnitt 2.1). Beim Random Forest entfallen entsprechend die meisten Fehler auf diese Klassen, vor allem auf Hemd.  
+Das CNN übertrifft den Random Forest um 4,1 Prozentpunkte in der Genauigkeit und um 0,04 im Macro-F1-Score. Der Hauptgrund ist die Datenrepräsentation: Für den Random Forest ist jedes Pixel ein unabhängiges Merkmal, während das CNN dagegen die räumliche Nachbarschaft nutzt und verschiebungsrobuste Formmerkmale lernt. (Abschnitt 2.1). Beim Random Forest entfallen entsprechend die meisten Fehler auf diese Klassen, vor allem auf Hemd. Auch beim CNN ist Hemd die schwächste Klasse, sein F1-Score steigt jedoch von 0,65 auf 0,78 – der größte Zugewinn aller Klassen. Verwechselt werden Hemden vor allem mit T-Shirts, Mänteln und Pullovern (Abb. 4).  
 
 Dennoch erreicht der Random Forest ohne Vorverarbeitung knapp 88 %. Das CNN verlangt mehr Entwurfsentscheidungen (Architektur, Optimierer, Lernrate) und eine GPU, liefert dafür aber mit einem kleinen Modell die bessere Leistung.
 
