@@ -1,6 +1,8 @@
 # 1. Einleitung
 
-Irgendwas über Klassifikation und Computer Vision sagen, dass Methoden sehr unterschiedlich sind, und selbst einfache Methoden können gute Ergebnisse zeigen.
+Convolutional Neural Networks (CNN) haben sich als Standard für die Bildklassifikation etabliert [5, 6]. Sie erfordern jedoch mehr Entwurfsentscheidungen und Rechenleistung als klassische Verfahren wie der Random Forest [2]. Dieser ist ohne Vorverarbeitung direkt auf Pixelwerte anwendbar, nutzt deren räumliche Anordnung aber nicht. Gerade bei kleinen, niedrig aufgelösten Bildern ist daher nicht selbstverständlich, dass sich der Mehraufwand eines CNN lohnt.
+
+Diese Arbeit untersucht am Beispiel des Benchmark-Datensatzes Fashion-MNIST [1]: Wie groß ist der Vorsprung eines kleinen CNN gegenüber einem optimierten Random Forest, bei welchen Klassen entsteht er, und rechtfertigt er den zusätzlichen Aufwand? Dazu werden beide Modelle per Hyperparameteroptimierung eingestellt und anhand von Genauigkeit, Macro-F1 und Trainingsdauer verglichen.
 
 # 2. Methoden und Material
 
@@ -140,9 +142,11 @@ Bei beiden Verfahren wächst die Trainingsdauer etwa linear mit dem variierten H
 
 ## 4.4 Vergleich der Methoden  
   
-Das CNN übertrifft den Random Forest um 4,1 Prozentpunkte in der Genauigkeit und um 0,04 im Macro-F1-Score. Der Hauptgrund ist die Datenrepräsentation: Für den Random Forest ist jedes Pixel ein unabhängiges Merkmal, während das CNN dagegen die räumliche Nachbarschaft nutzt und verschiebungsrobuste Formmerkmale lernt. (Abschnitt 2.1). Beim Random Forest entfallen entsprechend die meisten Fehler auf diese Klassen, vor allem auf Hemd. Auch beim CNN ist Hemd die schwächste Klasse, sein F1-Score steigt jedoch von 0,65 auf 0,78 – der größte Zugewinn aller Klassen. Verwechselt werden Hemden vor allem mit T-Shirts, Mänteln und Pullovern (Abb. 4).  
+Das CNN übertrifft den Random Forest um 4,1 Prozentpunkte in der Genauigkeit und um 0,04 im Macro-F1-Score. Ein wahrscheinlicher Grund ist die Datenrepräsentation: Für den Random Forest ist jedes Pixel ein unabhängiges Merkmal, während das CNN die räumliche Nachbarschaft nutzt und verschiebungsrobuste Formmerkmale lernt. Das hilft vor allem bei den Oberbekleidungsklassen, die sich nur in lokalen Details unterscheiden (Abschnitt 2.1). Beim Random Forest entfallen entsprechend die meisten Fehler auf diese Klassen, vor allem auf Hemd. Auch beim CNN ist Hemd die schwächste Klasse, sein F1-Score steigt jedoch von 0,65 auf 0,78 – der größte Zugewinn aller Klassen. Verwechselt werden Hemden vor allem mit T-Shirts, Mänteln und Pullovern (Abb. 4).  
 
-Dennoch erreicht der Random Forest ohne Vorverarbeitung knapp 88 %. Das CNN verlangt mehr Entwurfsentscheidungen (Architektur, Optimierer, Lernrate) und eine GPU, liefert dafür aber mit einem kleinen Modell die bessere Leistung.
+Dennoch erreicht der Random Forest ohne Vorverarbeitung knapp 88 %. Auch im Aufwand unterscheiden sich die Verfahren: Der Random Forest trainiert pro Fold ca. 2,5 min auf einem CPU-Kern, das CNN 48 Epochen lang ca. 9,3 min auf einer GPU (Apple MPS); wegen der unterschiedlichen Hardware ist das nur ein grober Vergleich. Hinzu kommen beim CNN mehr Entwurfsentscheidungen (Architektur, Optimierer, Lernrate).
+
+Zur Frage der Einleitung: Das kleine CNN ist um gut 4 Prozentpunkte besser, der Gewinn entsteht überwiegend bei den Oberbekleidungsklassen (F1 +0,08 bis +0,13 bei Pullover, Mantel und Hemd, höchstens +0,03 bei den übrigen). Zählt jede Fehlklassifikation, rechtfertigt das den Mehraufwand; als schnelle, aufwandsarme Baseline bleibt der Random Forest dennoch konkurrenzfähig.
 
 # 5. Quellen  
   
